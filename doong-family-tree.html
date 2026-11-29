@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxODM5ODQ0MDgzMzQ5MDE2Mjg4MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2VmYzYzNTU5MmRiNWI2Y2ZfZmFtaWx5LXRyZWUuaHRtbC05MzcifSwiZXhwIjoxNzk1OTU5MDgyLCJpYXQiOjE3OTU5NTU0ODIsImFsZyI6IlJTMjU2In0.QebHXz9Pe0vvFmf19XeraxSWkrGimr9y7XtS4w8djDWVc8bjmgtKQ_BBwkLR4LaO6ejKDrwnul_gLwecGAvqQdZiU2PlZqphipYJJ5JpeYQtImdUSOpoaQlV2a49nHlhFD4YAlTVPukQC9GdiZVwgKrx-6D02DQVW6XIn3wy8wcZx_PRgJv9PjYM59dqTZrM438DTIWzA62HTlWHsw3wbW6_oUNz7idjKo9PZXzMpL9ewWq5WgjccGt1YPs_eQcM2MvZ-8Q3BhFEbddZFtHBelWjZKNeTRnuvmCjRbhgQwCFwLLxm3d0L4E5u16ZUKdGXxJfsytTu0kiJPjSHZnwXg","c_efc635592db5b6cf_family-tree.html-937")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heirloom — Interactive &amp; Portable Family Tree</title>
+  <!-- Tailwind CSS via CDN for crisp, responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display for warm heirloom typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            parchment: '#FAF8F5',
+            cream: '#F3EFEA',
+            walnut: '#2C241E',
+            sage: '#4A6B5D',
+            terracotta: '#B85D43',
+            gold: '#C59B27',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar and subtle heirloom canvas dot pattern */
+    body {
+      background-color: #FAF8F5;
+      color: #2C241E;
+      overflow: hidden;
+      user-select: none;
+    }
+    .canvas-grid {
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#D6CEC2 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Smooth card hover & transition */
+    .member-card {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .member-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(44, 36, 30, 0.15);
+    }
+    .member-card.highlighted {
+      ring: 3px solid #C59B27;
+      box-shadow: 0 0 0 4px rgba(197, 155, 39, 0.35), 0 14px 28px -6px rgba(44, 36, 30, 0.2);
+      transform: scale(1.03);
+    }
+    /* Custom thin scrollbars for modals/drawers */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CEC2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5AA9A;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-4{bottom:1rem}.left-0{left:0px}.left-1\/2{left:50%}.left-3{left:0.75rem}.left-4{left:1rem}.right-0{right:0px}.right-2{right:0.5rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.top-16{top:4rem}.-bottom-0\.5{bottom:-0.125rem}.-right-0\.5{right:-0.125rem}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.order-2{order:2}.order-3{order:3}.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}.mx-2{margin-left:0.5rem;margin-right:0.5rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mb-1\.5{margin-bottom:0.375rem}.mt-auto{margin-top:auto}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-0\.5{height:0.125rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.h-screen{height:100vh}.h-3\.5{height:0.875rem}.max-h-\[92vh\]{max-height:92vh}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-px{width:1px}.w-screen{width:100vw}.w-3\.5{width:0.875rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.origin-top-left{transform-origin:top left}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-200\/80{border-color:rgb(231 229 228 / 0.8)}.border-stone-200\/90{border-color:rgb(231 229 228 / 0.9)}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-cream{--tw-border-opacity:1;border-color:rgb(243 239 234 / var(--tw-border-opacity, 1))}.border-sage\/40{border-color:rgb(74 107 93 / 0.4)}.border-terracotta\/40{border-color:rgb(184 93 67 / 0.4)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-cream{--tw-bg-opacity:1;background-color:rgb(243 239 234 / var(--tw-bg-opacity, 1))}.bg-cream\/70{background-color:rgb(243 239 234 / 0.7)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-800{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.bg-emerald-900{--tw-bg-opacity:1;background-color:rgb(6 78 59 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-sage{--tw-bg-opacity:1;background-color:rgb(74 107 93 / var(--tw-bg-opacity, 1))}.bg-sage\/15{background-color:rgb(74 107 93 / 0.15)}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-100\/80{background-color:rgb(245 245 244 / 0.8)}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-900\/40{background-color:rgb(28 25 23 / 0.4)}.bg-stone-900\/50{background-color:rgb(28 25 23 / 0.5)}.bg-terracotta{--tw-bg-opacity:1;background-color:rgb(184 93 67 / var(--tw-bg-opacity, 1))}.bg-walnut{--tw-bg-opacity:1;background-color:rgb(44 36 30 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-stone-600{--tw-bg-opacity:1;background-color:rgb(87 83 78 / var(--tw-bg-opacity, 1))}.object-cover{object-fit:cover}.p-0{padding:0px}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-2\.5{padding:0.625rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3{padding-bottom:0.75rem}.pl-9{padding-left:2.25rem}.pr-7{padding-right:1.75rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[9px\]{font-size:9px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-tight{line-height:1.25}.leading-snug{line-height:1.375}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-emerald-50{--tw-text-opacity:1;color:rgb(236 253 245 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-sage{--tw-text-opacity:1;color:rgb(74 107 93 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-walnut{--tw-text-opacity:1;color:rgb(44 36 30 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-75{transition-duration:75ms}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.hover\:border-sage:hover{--tw-border-opacity:1;border-color:rgb(74 107 93 / var(--tw-border-opacity, 1))}.hover\:border-terracotta:hover{--tw-border-opacity:1;border-color:rgb(184 93 67 / var(--tw-border-opacity, 1))}.hover\:bg-cream:hover{--tw-bg-opacity:1;background-color:rgb(243 239 234 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200\/60:hover{background-color:rgb(231 229 228 / 0.6)}.hover\:bg-stone-200\/70:hover{background-color:rgb(231 229 228 / 0.7)}.hover\:bg-stone-50:hover{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.hover\:text-red-600:hover{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.hover\:text-walnut:hover{--tw-text-opacity:1;color:rgb(44 36 30 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-sage:focus{--tw-border-opacity:1;border-color:rgb(74 107 93 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:cursor-grabbing:active{cursor:grabbing}@media (min-width: 640px){.sm\:order-2{order:2}.sm\:order-3{order:3}.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:h-auto{height:auto}.sm\:max-h-\[92vh\]{max-height:92vh}.sm\:w-\[440px\]{width:440px}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:gap-2{gap:0.5rem}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:p-4{padding:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}}</style></head>
+<body class="h-screen w-screen flex flex-col font-sans antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION & TOOLBAR                                              -->
+  <!-- ===================================================================== -->
+  <header class="bg-white/95 backdrop-blur border-b border-stone-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30 shadow-sm">
+    <!-- Brand & Family Title -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-sage text-white flex items-center justify-center shadow-sm shrink-0">
+        <!-- Tree Icon SVG -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-6m0 0l-4-4m4 4l4-4M8 7a4 4 0 118 0c0 1.657-1.343 3-3 3h-2c-1.657 0-3-1.343-3-3z"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 id="treeTitleDisplay" class="font-serif-title text-lg sm:text-xl font-bold text-walnut leading-tight">The Reyes-Santos Family Tree</h1>
+          <button id="editTreeTitleBtn" onclick="openTreeSettingsModal()" title="Edit Family Title &amp; Admin PIN" class="hidden p-1 text-stone-400 hover:text-walnut rounded-lg hover:bg-stone-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+          </button>
+        </div>
+        <p class="text-[11px] text-stone-500 hidden sm:block">Click any family member to inspect details • Drag canvas to pan</p>
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="relative flex-1 max-w-xs mx-2 order-3 sm:order-2 w-full sm:w-auto">
+      <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle><path stroke-linecap="round" d="M21 21l-4.35-4.35"></path>
+      </svg>
+      <input id="searchInput" type="text" placeholder="Find family member..." oninput="handleSearch(this.value)" class="w-full pl-9 pr-7 py-1.5 text-sm bg-stone-100/80 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-sage transition">
+      <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Right Controls: Admin Toggle & Portable Export/Import -->
+    <div class="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+      <!-- Admin Mode Toggle Button -->
+      <button id="adminToggleBtn" onclick="handleAdminToggle()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition shadow-sm bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200">
+        <span id="adminLockIcon"><svg class="w-4 h-4 text-stone-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg></span>
+        <span id="adminStatusLabel">Viewer Mode</span>
+      </button>
+
+      <!-- Portable Share / Save Dropdown -->
+      <div class="relative">
+        <button onclick="togglePortableMenu()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-walnut text-white hover:bg-stone-800 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="hidden md:inline">Portable Save</span>
+        </button>
+        <!-- Dropdown Menu -->
+        <div id="portableMenu" class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-stone-200 py-2 z-50 text-sm hidden">
+          <div class="px-3.5 py-1.5 border-b border-stone-100">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Offline &amp; Backup</p>
+          </div>
+          <button onclick="savePortableHTML()" class="w-full text-left px-3.5 py-2.5 hover:bg-cream flex items-start gap-2.5 transition">
+            <svg class="w-4 h-4 text-sage mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+            <div>
+              <p class="font-medium text-walnut">Download Portable HTML</p>
+              <p class="text-xs text-stone-500">All-in-one file with photos &amp; data baked in</p>
+            </div>
+          </button>
+          <button onclick="exportJSON()" class="w-full text-left px-3.5 py-2.5 hover:bg-cream flex items-start gap-2.5 transition">
+            <svg class="w-4 h-4 text-amber-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+            <div>
+              <p class="font-medium text-walnut">Export Data (.JSON)</p>
+              <p class="text-xs text-stone-500">Save lightweight backup file</p>
+            </div>
+          </button>
+          <label class="w-full text-left px-3.5 py-2.5 hover:bg-cream flex items-start gap-2.5 transition cursor-pointer">
+            <svg class="w-4 h-4 text-blue-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            <div>
+              <p class="font-medium text-walnut">Import Data (.JSON)</p>
+              <p class="text-xs text-stone-500">Restore from a previous backup</p>
+            </div>
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+          </label>
+          <div id="adminMenuDivider" class="hidden border-t border-stone-100 mt-1 pt-1">
+            <button onclick="openTreeSettingsModal(); togglePortableMenu();" class="w-full text-left px-3.5 py-2 hover:bg-cream text-stone-700 flex items-center gap-2">
+              <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <span>Tree Settings &amp; Admin PIN</span>
+            </button>
+            <button onclick="confirmResetTree(); togglePortableMenu();" class="w-full text-left px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              <span>Start Blank / Reset Tree</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN BANNER (Visible only when Admin Mode is unlocked)               -->
+  <!-- ===================================================================== -->
+  <div id="adminBanner" class="hidden bg-emerald-900 text-emerald-50 px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 z-20 shadow-inner">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span><strong>Admin Mode Active:</strong> Click any card to edit details, add Husband/Wife, add Sons/Daughters, add Siblings, or reorder sibling positions (<kbd class="px-1 py-0.5 bg-emerald-800 rounded text-[10px]">◀</kbd> <kbd class="px-1 py-0.5 bg-emerald-800 rounded text-[10px]">▶</kbd>).</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="openTreeSettingsModal()" class="underline hover:text-white">Change PIN</button>
+      <button onclick="lockAdmin()" class="bg-emerald-800 hover:bg-emerald-700 px-2.5 py-0.5 rounded-lg font-medium transition">Lock Admin</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE PAN & ZOOM FAMILY TREE VIEWPORT                           -->
+  <!-- ===================================================================== -->
+  <main id="viewport" class="relative flex-1 w-full h-full overflow-hidden canvas-grid cursor-grab active:cursor-grabbing">
+    <!-- Transformable Stage containing SVG Connector Lines + HTML Node Cards -->
+    <div id="treeStage" class="absolute top-0 left-0 origin-top-left transition-transform duration-75 ease-out" style="transform: translate(82.16px, 268px) scale(0.35);">
+      <!-- SVG Layer for Marriage Lines, Parent-to-Child Stems & Sibling Bars -->
+      <svg id="connectorsSvg" class="absolute top-0 left-0 pointer-events-none overflow-visible" width="3000" height="3000">
+        <defs>
+          <!-- Heart / Union dot for marriage connector -->
+          <circle id="unionKnot" r="4" fill="#B85D43"></circle>
+        </defs>
+        <g id="linesGroup"><line x1="617" y1="103" x2="659" y2="103" stroke="#B85D43" stroke-width="2.5" stroke-linecap="round"></line><circle cx="638" cy="103" r="4.5" fill="#B85D43" stroke="#FAF8F5" stroke-width="1.5"></circle><line x1="296" y1="318" x2="338" y2="318" stroke="#B85D43" stroke-width="2.5" stroke-linecap="round"></line><circle cx="317" cy="318" r="4.5" fill="#B85D43" stroke="#FAF8F5" stroke-width="1.5"></circle><line x1="317" y1="318" x2="317" y2="423" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="211" y1="423" x2="423" y2="423" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="211" y1="423" x2="211" y2="470" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="423" y1="423" x2="423" y2="470" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="726" y1="318" x2="768" y2="318" stroke="#B85D43" stroke-width="2.5" stroke-linecap="round"></line><circle cx="747" cy="318" r="4.5" fill="#B85D43" stroke="#FAF8F5" stroke-width="1.5"></circle><line x1="747" y1="318" x2="747" y2="423" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="747" y1="423" x2="747" y2="470" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="638" y1="103" x2="638" y2="208" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="208" y1="208" x2="1068" y2="208" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="208" y1="208" x2="208" y2="255" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="638" y1="208" x2="638" y2="255" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line><line x1="1068" y1="208" x2="1068" y2="255" stroke="#4A6B5D" stroke-width="2.2" stroke-linecap="round"></line></g>
+      </svg>
+
+      <!-- HTML Layer for Family Member Cards & Admin Reorder Controls -->
+      <div id="nodesLayer" class="relative"><div style="position: absolute; left: 441px; top: 40px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-sage/40 hover:border-sage p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23E3ECE8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Don Carlos Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          <span title="Deceased" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-stone-600 text-white text-[9px] flex items-center justify-center">✝</span>
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Don Carlos Reyes">
+          Don Carlos Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Patriarch • Husband</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">March 12, 1945 – November 4, 2019</span>
+      </div></div><div style="position: absolute; left: 659px; top: 40px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-terracotta/40 hover:border-terracotta p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23F5E6E0%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Doña Elena Santos-Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Doña Elena Santos-Reyes">
+          Doña Elena Santos-Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Matriarch • Wife</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. August 24, 1948</span>
+      </div></div><div style="position: absolute; left: 120px; top: 255px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-sage/40 hover:border-sage p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23E3ECE8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Marco Antonio Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Marco Antonio Reyes">
+          Marco Antonio Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">1st Son • Husband</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. June 10, 1972</span>
+      </div></div><div style="position: absolute; left: 338px; top: 255px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-terracotta/40 hover:border-terracotta p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23F5E6E0%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Dr. Claire Mendoza-Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Dr. Claire Mendoza-Reyes">
+          Dr. Claire Mendoza-Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Wife</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. September 3, 1974</span>
+      </div></div><div style="position: absolute; left: 123px; top: 470px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-sage/40 hover:border-sage p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23E3ECE8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Lucas Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Lucas Reyes">
+          Lucas Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Son</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. February 14, 2002</span>
+      </div></div><div style="position: absolute; left: 335px; top: 470px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-terracotta/40 hover:border-terracotta p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23F5E6E0%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Maya Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Maya Reyes">
+          Maya Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Daughter</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. July 22, 2005</span>
+      </div></div><div style="position: absolute; left: 550px; top: 255px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-terracotta/40 hover:border-terracotta p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23F5E6E0%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Sofia Reyes-Cruz" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Sofia Reyes-Cruz">
+          Sofia Reyes-Cruz
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">2nd Child • Daughter</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. January 19, 1976</span>
+      </div></div><div style="position: absolute; left: 768px; top: 255px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-sage/40 hover:border-sage p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23E3ECE8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Daniel Cruz" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Daniel Cruz">
+          Daniel Cruz
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Husband</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. April 8, 1975</span>
+      </div></div><div style="position: absolute; left: 659px; top: 470px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-terracotta/40 hover:border-terracotta p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23F5E6E0%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%23B85D43%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Isabel Cruz" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Isabel Cruz">
+          Isabel Cruz
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">Daughter</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. November 11, 2006</span>
+      </div></div><div style="position: absolute; left: 980px; top: 255px; width: 176px;"><div class="member-card bg-white rounded-2xl border-2 border-sage/40 hover:border-sage p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative " style="height: 126px;">
+        <div class="relative mb-1.5">
+          <img src="data:image/svg+xml;utf8,%0A%20%20%20%20%20%20%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23E3ECE8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M22%2092%20C22%2068%2C%2078%2068%2C%2078%2092%20Z%22%20fill%3D%22%234A6B5D%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20" alt="Rafael Reyes" class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100">
+          
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="Rafael Reyes">
+          Rafael Reyes
+        </h3>
+        <span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">3rd Child • Youngest Son</span>
+        <span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">b. October 30, 1981</span>
+      </div></div></div>
+    </div>
+
+    <!-- Empty State (if user clears tree) -->
+    <div id="emptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+      <div class="bg-white/95 backdrop-blur p-8 rounded-3xl shadow-xl border border-stone-200 max-w-md pointer-events-auto">
+        <div class="w-14 h-14 rounded-2xl bg-cream text-sage flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+        </div>
+        <h2 class="font-serif-title text-2xl font-bold text-walnut mb-2">Start Your Family Tree</h2>
+        <p class="text-sm text-stone-600 mb-6">Your canvas is currently empty. Add the founding ancestor or couple to begin building generations.</p>
+        <button onclick="createRootPerson()" class="w-full py-3 px-5 rounded-xl bg-sage text-white font-medium hover:bg-emerald-800 transition shadow-md">
+          + Add First Family Member
+        </button>
+      </div>
+    </div>
+
+    <!-- Legend & Zoom Controls Floating Bar (Bottom) -->
+    <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none z-20">
+      <!-- Visual Legend -->
+      <div class="bg-white/90 backdrop-blur border border-stone-200/90 rounded-2xl px-3.5 py-2 shadow-sm text-xs text-stone-600 flex flex-wrap items-center gap-3 pointer-events-auto">
+        <span class="flex items-center gap-1.5">
+          <span class="w-5 h-0.5 bg-terracotta inline-block relative">
+            <span class="w-2 h-2 rounded-full bg-terracotta absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+          </span>
+          Husband &amp; Wife
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-5 h-0.5 bg-sage inline-block"></span>
+          Parent — Son / Daughter
+        </span>
+        <span class="hidden sm:inline text-stone-400">|</span>
+        <span class="hidden sm:inline text-stone-500">Scroll to zoom • Drag to pan</span>
+      </div>
+
+      <!-- Zoom & Fit Controls -->
+      <div class="bg-white/95 backdrop-blur border border-stone-200 rounded-2xl p-1 shadow-md flex items-center gap-1 pointer-events-auto">
+        <button onclick="zoomBy(-0.15)" title="Zoom Out" class="p-2 rounded-xl hover:bg-stone-100 text-stone-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M20 12H4"></path></svg>
+        </button>
+        <span id="zoomLevelText" class="text-xs font-semibold text-stone-600 w-12 text-center">35%</span>
+        <button onclick="zoomBy(0.15)" title="Zoom In" class="p-2 rounded-xl hover:bg-stone-100 text-stone-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 4v16m8-8H4"></path></svg>
+        </button>
+        <div class="w-px h-5 bg-stone-200 mx-0.5"></div>
+        <button onclick="centerTree()" title="Center &amp; Fit Tree" class="px-2.5 py-1.5 rounded-xl hover:bg-stone-100 text-xs font-medium text-walnut transition">
+          Center
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MEMBER DETAILS DRAWER / MODAL (Interactive Inspection + Admin Actions)-->
+  <!-- ===================================================================== -->
+  <div id="memberModal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-end p-0 sm:p-4">
+    <div class="bg-white w-full sm:w-[440px] h-full sm:h-auto sm:max-h-[92vh] sm:rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden animate-in">
+      <!-- Drawer Header -->
+      <div class="px-6 py-4 bg-cream/70 border-b border-stone-200 flex items-center justify-between">
+        <span id="modalRoleBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sage/15 text-sage">Family Member</span>
+        <button onclick="closeMemberModal()" class="p-1.5 rounded-xl text-stone-500 hover:text-walnut hover:bg-stone-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Drawer Body (Scrollable) -->
+      <div id="memberModalBody" class="p-6 overflow-y-auto flex-1 space-y-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADD / EDIT PERSON MODAL (Admin Only)                                  -->
+  <!-- ===================================================================== -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-cream border-b border-stone-200 flex items-center justify-between">
+        <h3 id="editorModalTitle" class="font-serif-title text-xl font-bold text-walnut">Edit Family Member</h3>
+        <button onclick="closeEditorModal()" class="p-1.5 rounded-xl text-stone-500 hover:bg-stone-200/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="personForm" onsubmit="savePersonForm(event)" class="p-6 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="editPersonId">
+        <input type="hidden" id="editActionType"> <!-- 'edit', 'addSpouse', 'addChild', 'addSibling', 'addRoot' -->
+        <input type="hidden" id="editTargetId">
+
+        <!-- Photo Upload & Preview -->
+        <div class="flex items-center gap-4 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80">
+          <img id="formPhotoPreview" src="" alt="Preview" class="w-16 h-16 rounded-2xl object-cover border border-stone-300 bg-white shrink-0">
+          <div class="flex-1 space-y-1.5">
+            <label class="block font-medium text-walnut">Profile Photo</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 text-xs font-medium text-walnut shadow-2xs transition">
+                Upload Photo
+                <input type="file" id="formPhotoInput" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+              </label>
+              <button type="button" onclick="removeFormPhoto()" class="px-2.5 py-1.5 rounded-xl text-xs text-stone-500 hover:text-red-600 hover:bg-red-50 transition">
+                Remove
+              </button>
+            </div>
+            <p class="text-[11px] text-stone-400">Auto-compressed for portable offline sharing.</p>
+          </div>
+        </div>
+
+        <!-- Full Name & Gender/Role -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Full Name *</label>
+            <input type="text" id="formName" required="" placeholder="e.g., Mateo Reyes" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Gender / Role *</label>
+            <select id="formGender" onchange="updateDefaultPreviewAvatar()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-sage">
+              <option value="male">Male (Husband / Son)</option>
+              <option value="female">Female (Wife / Daughter)</option>
+              <option value="other">Other / Partner</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Relation Label / Title -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Family Title / Role Label</label>
+            <input type="text" id="formRoleLabel" placeholder="e.g., Father, Eldest Son, Wife" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Birthplace / Residence</label>
+            <input type="text" id="formLocation" placeholder="e.g., Cebu City, Philippines" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+          </div>
+        </div>
+
+        <!-- Birth & Death Dates -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Birth Date / Year</label>
+            <input type="text" id="formBirth" placeholder="e.g., May 14, 1958" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Passing Date (Optional)</label>
+            <input type="text" id="formDeath" placeholder="Leave blank if living" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+          </div>
+        </div>
+
+        <!-- Biography / Stories -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Biography, Occupation &amp; Family Notes</label>
+          <textarea id="formBio" rows="3" placeholder="Share life milestones, occupation, or cherished family memories..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage"></textarea>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-stone-100">
+          <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-medium transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sage text-white font-medium hover:bg-emerald-800 shadow-sm transition">
+            Save Member
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN LOGIN PIN MODAL                                                 -->
+  <!-- ===================================================================== -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-stone-200 p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
+      </div>
+      <div>
+        <h3 class="font-serif-title text-xl font-bold text-walnut">Admin Unlock</h3>
+        <p class="text-xs text-stone-500 mt-1">Enter the Admin PIN to add branches, upload photos, or rearrange siblings.</p>
+      </div>
+      <form onsubmit="submitAdminPin(event)" class="space-y-3">
+        <input type="password" id="pinInput" maxlength="12" placeholder="Enter PIN" autofocus="" class="w-full text-center tracking-widest text-lg font-bold px-4 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+        <p id="pinErrorText" class="hidden text-xs text-red-600 font-medium">Incorrect PIN. Please try again.</p>
+        <p class="text-[11px] text-stone-400">Default PIN is <strong class="text-stone-600">1234</strong> (changeable once unlocked)</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeAdminPinModal()" class="flex-1 py-2 rounded-xl border border-stone-200 text-stone-600 text-sm font-medium hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl bg-walnut text-white text-sm font-medium hover:bg-stone-800">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TREE SETTINGS & PIN CHANGE MODAL (Admin Only)                         -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="font-serif-title text-xl font-bold text-walnut">Family Tree Settings</h3>
+        <button onclick="closeSettingsModal()" class="p-1 rounded-lg text-stone-400 hover:text-walnut">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <form onsubmit="saveTreeSettings(event)" class="space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Family Tree Title</label>
+          <input type="text" id="settingsTreeTitle" required="" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Admin Passcode / PIN</label>
+          <input type="text" id="settingsAdminPin" required="" minlength="4" maxlength="12" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:outline-none focus:border-sage">
+          <p class="text-[11px] text-stone-400 mt-1">Share this file with relatives in Viewer Mode; keep this PIN private so only you can edit.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sage text-white font-medium hover:bg-emerald-800">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM CONFIRMATION / TOAST MESSAGE BOX (No alert/confirm dialogs!)   -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-stone-200 p-6 space-y-4">
+      <h3 id="confirmTitle" class="font-serif-title text-lg font-bold text-walnut">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-stone-600">Are you sure?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 text-sm font-medium hover:bg-stone-50">Cancel</button>
+        <button id="confirmProceedBtn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastText" class="bg-walnut text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EMBEDDED FAMILY DATA STORE (Updated automatically on Portable Save)   -->
+  <!-- ===================================================================== -->
+  <script id="embedded-family-data" type="application/json">
+{
+  "title": "The Reyes-Santos Family Tree",
+  "adminPin": "1234",
+  "rootUnitId": "unit_gen1",
+  "people": {
+    "p_carlos": {
+      "id": "p_carlos",
+      "name": "Don Carlos Reyes",
+      "gender": "male",
+      "roleLabel": "Patriarch • Husband",
+      "birth": "March 12, 1945",
+      "death": "November 4, 2019",
+      "location": "Manila, Philippines",
+      "bio": "Civil engineer and avid orchard gardener who built the family ancestral home in 1974. Known for Sunday family gatherings and storytelling.",
+      "photo": ""
+    },
+    "p_elena": {
+      "id": "p_elena",
+      "name": "Doña Elena Santos-Reyes",
+      "gender": "female",
+      "roleLabel": "Matriarch • Wife",
+      "birth": "August 24, 1948",
+      "death": "",
+      "location": "Manila, Philippines",
+      "bio": "Retired elementary school principal and pianist. Preserves the family's heirloom recipes and photo albums.",
+      "photo": ""
+    },
+    "p_marco": {
+      "id": "p_marco",
+      "name": "Marco Antonio Reyes",
+      "gender": "male",
+      "roleLabel": "1st Son • Husband",
+      "birth": "June 10, 1972",
+      "death": "",
+      "location": "Quezon City, Philippines",
+      "bio": "Architect and eldest son of Carlos and Elena. Leads heritage restoration projects across Luzon.",
+      "photo": ""
+    },
+    "p_claire": {
+      "id": "p_claire",
+      "name": "Dr. Claire Mendoza-Reyes",
+      "gender": "female",
+      "roleLabel": "Wife",
+      "birth": "September 3, 1974",
+      "death": "",
+      "location": "Quezon City, Philippines",
+      "bio": "Pediatrician and community health volunteer. Married Marco in 1999.",
+      "photo": ""
+    },
+    "p_sofia": {
+      "id": "p_sofia",
+      "name": "Sofia Reyes-Cruz",
+      "gender": "female",
+      "roleLabel": "2nd Child • Daughter",
+      "birth": "January 19, 1976",
+      "death": "",
+      "location": "Cebu City, Philippines",
+      "bio": "Botanist and university professor. Loves coastal hiking and watercolor painting.",
+      "photo": ""
+    },
+    "p_daniel": {
+      "id": "p_daniel",
+      "name": "Daniel Cruz",
+      "gender": "male",
+      "roleLabel": "Husband",
+      "birth": "April 8, 1975",
+      "death": "",
+      "location": "Cebu City, Philippines",
+      "bio": "Marine biologist and photographer. Married Sofia in 2003.",
+      "photo": ""
+    },
+    "p_rafael": {
+      "id": "p_rafael",
+      "name": "Rafael Reyes",
+      "gender": "male",
+      "roleLabel": "3rd Child • Youngest Son",
+      "birth": "October 30, 1981",
+      "death": "",
+      "location": "Ozamiz, Northern Mindanao",
+      "bio": "Software architect and coffee roaster. Digitized the family archive so future generations can stay connected.",
+      "photo": ""
+    },
+    "p_lucas": {
+      "id": "p_lucas",
+      "name": "Lucas Reyes",
+      "gender": "male",
+      "roleLabel": "Son",
+      "birth": "February 14, 2002",
+      "death": "",
+      "location": "Quezon City, Philippines",
+      "bio": "Industrial design graduate and collegiate track runner.",
+      "photo": ""
+    },
+    "p_maya": {
+      "id": "p_maya",
+      "name": "Maya Reyes",
+      "gender": "female",
+      "roleLabel": "Daughter",
+      "birth": "July 22, 2005",
+      "death": "",
+      "location": "Quezon City, Philippines",
+      "bio": "Environmental science student and cellist.",
+      "photo": ""
+    },
+    "p_isabel": {
+      "id": "p_isabel",
+      "name": "Isabel Cruz",
+      "gender": "female",
+      "roleLabel": "Daughter",
+      "birth": "November 11, 2006",
+      "death": "",
+      "location": "Cebu City, Philippines",
+      "bio": "Aspiring marine conservationist and competitive swimmer.",
+      "photo": ""
+    }
+  },
+  "units": {
+    "unit_gen1": {
+      "id": "unit_gen1",
+      "primaryId": "p_carlos",
+      "spouseId": "p_elena",
+      "childrenUnitIds": [
+        "unit_marco",
+        "unit_sofia",
+        "unit_rafael"
+      ],
+      "_subtreeWidth": 1036
+    },
+    "unit_marco": {
+      "id": "unit_marco",
+      "primaryId": "p_marco",
+      "spouseId": "p_claire",
+      "childrenUnitIds": [
+        "unit_lucas",
+        "unit_maya"
+      ],
+      "_subtreeWidth": 394
+    },
+    "unit_sofia": {
+      "id": "unit_sofia",
+      "primaryId": "p_sofia",
+      "spouseId": "p_daniel",
+      "childrenUnitIds": [
+        "unit_isabel"
+      ],
+      "_subtreeWidth": 394
+    },
+    "unit_rafael": {
+      "id": "unit_rafael",
+      "primaryId": "p_rafael",
+      "spouseId": null,
+      "childrenUnitIds": [],
+      "_subtreeWidth": 176
+    },
+    "unit_lucas": {
+      "id": "unit_lucas",
+      "primaryId": "p_lucas",
+      "spouseId": null,
+      "childrenUnitIds": [],
+      "_subtreeWidth": 176
+    },
+    "unit_maya": {
+      "id": "unit_maya",
+      "primaryId": "p_maya",
+      "spouseId": null,
+      "childrenUnitIds": [],
+      "_subtreeWidth": 176
+    },
+    "unit_isabel": {
+      "id": "unit_isabel",
+      "primaryId": "p_isabel",
+      "spouseId": null,
+      "childrenUnitIds": [],
+      "_subtreeWidth": 176
+    }
+  }
+}
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (Layout Engine, Connectors, Admin, Photo & Export)  -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'heirloom_family_tree_v1';
+    let treeData = null;
+    let isAdmin = false;
+    let selectedPersonId = null;
+    let highlightedPersonIds = new Set();
+    let currentFormPhotoBase64 = '';
+
+    // Canvas Pan & Zoom State
+    let panX = 0;
+    let panY = 40;
+    let scale = 1;
+    let isDraggingCanvas = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    // Layout Constants (in pixels)
+    const CARD_WIDTH = 176;
+    const CARD_HEIGHT = 126;
+    const SPOUSE_GAP = 42;      // Horizontal space between Husband & Wife cards
+    const SIBLING_GAP = 36;     // Horizontal space between sibling subtrees
+    const LEVEL_HEIGHT = 215;   // Vertical distance between parent generation and children generation
+
+    /**
+     * Load initial data: prefers localStorage if edited in browser, otherwise falls back
+     * to the embedded JSON inside this portable HTML file.
+     */
+    function initData() {
+      const embeddedScript = document.getElementById('embedded-family-data');
+      let embeddedData = JSON.parse(embeddedScript.textContent.trim());
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.people && parsed.units) {
+            treeData = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage, using embedded data.', e);
+      }
+      treeData = embeddedData;
+    }
+
+    /**
+     * Persist current tree state to localStorage and update the embedded script tag
+     */
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+      } catch (e) {
+        showToast('Warning: Browser storage full. Use "Download Portable HTML" to save.');
+      }
+      const embeddedScript = document.getElementById('embedded-family-data');
+      if (embeddedScript) {
+        embeddedScript.textContent = '\n' + JSON.stringify(treeData, null, 2) + '\n  ';
+      }
+      document.getElementById('treeTitleDisplay').textContent = treeData.title || 'Family Tree';
+    }
+
+    // =========================================================================
+    // 2. AVATAR SVG GENERATOR (Crisp Default Portraits by Gender)
+    // =========================================================================
+    function getDefaultAvatar(gender) {
+      if (gender === 'female') {
+        return `data:image/svg+xml;utf8,${encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#F5E6E0"/>
+            <circle cx="50" cy="38" r="18" fill="#B85D43"/>
+            <path d="M22 92 C22 68, 78 68, 78 92 Z" fill="#B85D43"/>
+          </svg>
+        `)}`;
+      } else if (gender === 'male') {
+        return `data:image/svg+xml;utf8,${encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#E3ECE8"/>
+            <circle cx="50" cy="38" r="18" fill="#4A6B5D"/>
+            <path d="M22 92 C22 68, 78 68, 78 92 Z" fill="#4A6B5D"/>
+          </svg>
+        `)}`;
+      }
+      return `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <rect width="100" height="100" fill="#EFECE6"/>
+          <circle cx="50" cy="38" r="18" fill="#8C7A6B"/>
+          <path d="M22 92 C22 68, 78 68, 78 92 Z" fill="#8C7A6B"/>
+        </svg>
+      `)}`;
+    }
+
+    // =========================================================================
+    // 3. RECURSIVE TREE LAYOUT ENGINE & DIRECTIONAL CONNECTORS
+    // =========================================================================
+    /**
+     * Computes the width required by a family unit (single or couple) and all its descendants.
+     */
+    function computeSubtreeWidth(unitId) {
+      const unit = treeData.units[unitId];
+      if (!unit) return CARD_WIDTH;
+
+      const ownWidth = unit.spouseId ? (CARD_WIDTH * 2 + SPOUSE_GAP) : CARD_WIDTH;
+      const validChildren = (unit.childrenUnitIds || []).filter(cid => treeData.units[cid]);
+
+      if (validChildren.length === 0) {
+        unit._subtreeWidth = ownWidth;
+        return ownWidth;
+      }
+
+      let childrenTotalWidth = 0;
+      validChildren.forEach((cid, idx) => {
+        childrenTotalWidth += computeSubtreeWidth(cid);
+        if (idx < validChildren.length - 1) childrenTotalWidth += SIBLING_GAP;
+      });
+
+      unit._subtreeWidth = Math.max(ownWidth, childrenTotalWidth);
+      return unit._subtreeWidth;
+    }
+
+    /**
+     * Assigns (x, y) coordinates to every person card and records connector geometry.
+     */
+    function layoutTree() {
+      const nodesLayer = document.getElementById('nodesLayer');
+      const linesGroup = document.getElementById('linesGroup');
+      const emptyState = document.getElementById('emptyState');
+
+      nodesLayer.innerHTML = '';
+      linesGroup.innerHTML = '';
+
+      if (!treeData.rootUnitId || !treeData.units[treeData.rootUnitId]) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const totalWidth = computeSubtreeWidth(treeData.rootUnitId);
+      const startX = 120;
+      const startY = 40;
+
+      // Resize SVG canvas generously to fit all branches
+      const svgEl = document.getElementById('connectorsSvg');
+      svgEl.setAttribute('width', Math.max(3000, totalWidth + 600));
+      svgEl.setAttribute('height', 3000);
+
+      renderUnitRecursive(treeData.rootUnitId, startX, startY, null);
+    }
+
+    /**
+     * Renders a unit (Primary Person + optional Spouse), draws marriage line,
+     * and draws parent-to-child lines with directional arrowheads pointing to each Son/Daughter.
+     */
+    function renderUnitRecursive(unitId, leftX, topY, parentUnitId) {
+      const unit = treeData.units[unitId];
+      if (!unit) return;
+
+      const primary = treeData.people[unit.primaryId];
+      const spouse = unit.spouseId ? treeData.people[unit.spouseId] : null;
+      if (!primary) return;
+
+      const ownWidth = spouse ? (CARD_WIDTH * 2 + SPOUSE_GAP) : CARD_WIDTH;
+      // Center the parent couple/individual over their children's total span
+      const unitLeftX = leftX + (unit._subtreeWidth - ownWidth) / 2;
+
+      const primaryX = unitLeftX;
+      const spouseX = spouse ? (unitLeftX + CARD_WIDTH + SPOUSE_GAP) : null;
+
+      // Render Primary Card (with sibling reorder buttons if Admin & has siblings)
+      renderPersonCard(primary, primaryX, topY, unitId, parentUnitId, true);
+
+      // Render Spouse Card if present
+      if (spouse) {
+        renderPersonCard(spouse, spouseX, topY, unitId, parentUnitId, false);
+
+        // Draw Horizontal Marriage / Partner Connector Line between Husband & Wife
+        const lineY = topY + CARD_HEIGHT / 2;
+        const x1 = primaryX + CARD_WIDTH;
+        const x2 = spouseX;
+        const midX = (x1 + x2) / 2;
+
+        drawSvgLine(x1, lineY, x2, lineY, '#B85D43', 2.5);
+        // Decorative union knot in center of couple
+        const knot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        knot.setAttribute('cx', midX);
+        knot.setAttribute('cy', lineY);
+        knot.setAttribute('r', '4.5');
+        knot.setAttribute('fill', '#B85D43');
+        knot.setAttribute('stroke', '#FAF8F5');
+        knot.setAttribute('stroke-width', '1.5');
+        document.getElementById('linesGroup').appendChild(knot);
+      }
+
+      // Compute anchor point where parent stem drops down
+      const parentAnchorX = spouse ? (unitLeftX + CARD_WIDTH + SPOUSE_GAP / 2) : (primaryX + CARD_WIDTH / 2);
+      const parentAnchorY = spouse ? (topY + CARD_HEIGHT / 2) : (topY + CARD_HEIGHT);
+
+      // Process Children Subtrees
+      const validChildren = (unit.childrenUnitIds || []).filter(cid => treeData.units[cid]);
+      if (validChildren.length > 0) {
+        let childrenTotalWidth = 0;
+        validChildren.forEach((cid, idx) => {
+          childrenTotalWidth += treeData.units[cid]._subtreeWidth;
+          if (idx < validChildren.length - 1) childrenTotalWidth += SIBLING_GAP;
+        });
+
+        let childCursorX = leftX + (unit._subtreeWidth - childrenTotalWidth) / 2;
+        const childTopY = topY + LEVEL_HEIGHT;
+        const busY = topY + CARD_HEIGHT + 42; // Horizontal sibling distribution bar Y
+
+        const childTargetCenters = [];
+
+        validChildren.forEach((cid) => {
+          const childUnit = treeData.units[cid];
+          const cOwnWidth = childUnit.spouseId ? (CARD_WIDTH * 2 + SPOUSE_GAP) : CARD_WIDTH;
+          const cUnitLeftX = childCursorX + (childUnit._subtreeWidth - cOwnWidth) / 2;
+          // Point arrow directly to the Son or Daughter (the primary person of child unit)
+          const childPersonCenterX = cUnitLeftX + CARD_WIDTH / 2;
+          childTargetCenters.push(childPersonCenterX);
+
+          renderUnitRecursive(cid, childCursorX, childTopY, unitId);
+          childCursorX += childUnit._subtreeWidth + SIBLING_GAP;
+        });
+
+        // 1. Vertical stem down from Parent (or Marriage midpoint) to the sibling horizontal bar
+        drawSvgLine(parentAnchorX, parentAnchorY, parentAnchorX, busY, '#4A6B5D', 2.2);
+
+        // 2. Horizontal sibling bar spanning from leftmost child to rightmost child
+        const minChildX = Math.min(parentAnchorX, ...childTargetCenters);
+        const maxChildX = Math.max(parentAnchorX, ...childTargetCenters);
+        if (maxChildX > minChildX) {
+          drawSvgLine(minChildX, busY, maxChildX, busY, '#4A6B5D', 2.2);
+        }
+
+        // 3. Vertical drop lines connecting straight down to each Son/Daughter card
+        childTargetCenters.forEach((cx) => {
+          drawSvgLine(cx, busY, cx, childTopY, '#4A6B5D', 2.2);
+        });
+      }
+    }
+
+    function drawSvgLine(x1, y1, x2, y2, color, width) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', width);
+      line.setAttribute('stroke-linecap', 'round');
+      document.getElementById('linesGroup').appendChild(line);
+    }
+
+    /**
+     * Creates and positions an interactive family member card on the stage.
+     */
+    function renderPersonCard(person, x, y, unitId, parentUnitId, isPrimary) {
+      const nodesLayer = document.getElementById('nodesLayer');
+      const cardWrapper = document.createElement('div');
+      cardWrapper.style.position = 'absolute';
+      cardWrapper.style.left = `${x}px`;
+      cardWrapper.style.top = `${y}px`;
+      cardWrapper.style.width = `${CARD_WIDTH}px`;
+
+      // Admin Sibling Reorder Bar (shown above primary child card when Admin Mode is active)
+      if (isAdmin && isPrimary && parentUnitId) {
+        const parentUnit = treeData.units[parentUnitId];
+        const siblings = parentUnit ? parentUnit.childrenUnitIds : [];
+        const idx = siblings.indexOf(unitId);
+
+        if (siblings.length > 1 && idx !== -1) {
+          const reorderBar = document.createElement('div');
+          reorderBar.className = 'flex items-center justify-center gap-1 mb-1';
+          reorderBar.innerHTML = `
+            <button type="button" onclick="event.stopPropagation(); moveSibling('${parentUnitId}', ${idx}, -1)"
+              ${idx === 0 ? 'disabled' : ''}
+              title="Move Sibling Left"
+              class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-walnut text-white disabled:opacity-30 hover:bg-stone-700 shadow-xs transition">
+              ◀
+            </button>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+              #${idx + 1}
+            </span>
+            <button type="button" onclick="event.stopPropagation(); moveSibling('${parentUnitId}', ${idx}, 1)"
+              ${idx === siblings.length - 1 ? 'disabled' : ''}
+              title="Move Sibling Right"
+              class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-walnut text-white disabled:opacity-30 hover:bg-stone-700 shadow-xs transition">
+              ▶
+            </button>
+          `;
+          cardWrapper.appendChild(reorderBar);
+        }
+      }
+
+      const card = document.createElement('div');
+      const isHighlighted = highlightedPersonIds.has(person.id);
+      const borderAccent = person.gender === 'female'
+        ? 'border-terracotta/40 hover:border-terracotta'
+        : person.gender === 'male'
+          ? 'border-sage/40 hover:border-sage'
+          : 'border-stone-300 hover:border-walnut';
+
+      card.className = `member-card bg-white rounded-2xl border-2 ${borderAccent} p-2.5 shadow-sm cursor-pointer flex flex-col items-center text-center relative ${isHighlighted ? 'highlighted' : ''}`;
+      card.style.height = `${CARD_HEIGHT}px`;
+      card.onclick = (e) => {
+        e.stopPropagation();
+        openMemberModal(person.id);
+      };
+
+      const photoSrc = person.photo || getDefaultAvatar(person.gender);
+      const lifeSpan = person.death
+        ? `${person.birth || '?'} – ${person.death}`
+        : (person.birth ? `b. ${person.birth}` : '');
+
+      card.innerHTML = `
+        <div class="relative mb-1.5">
+          <img src="${photoSrc}" alt="${escapeHtml(person.name)}"
+            class="w-12 h-12 rounded-full object-cover border-2 border-cream shadow-xs bg-stone-100" />
+          ${person.death ? '<span title="Deceased" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-stone-600 text-white text-[9px] flex items-center justify-center">✝</span>' : ''}
+        </div>
+        <h3 class="text-xs font-bold text-walnut leading-snug line-clamp-1 w-full px-1" title="${escapeHtml(person.name)}">
+          ${escapeHtml(person.name)}
+        </h3>
+        ${person.roleLabel ? `<span class="text-[10px] font-medium text-sage line-clamp-1 mt-0.5">${escapeHtml(person.roleLabel)}</span>` : ''}
+        ${lifeSpan ? `<span class="text-[10px] text-stone-400 line-clamp-1 mt-auto">${escapeHtml(lifeSpan)}</span>` : ''}
+      `;
+
+      cardWrapper.appendChild(card);
+      nodesLayer.appendChild(cardWrapper);
+    }
+
+    // =========================================================================
+    // 4. SIBLING REORDERING & RELATIONSHIP LOOKUPS
+    // =========================================================================
+    function moveSibling(parentUnitId, index, direction) {
+      if (!isAdmin) return;
+      const parentUnit = treeData.units[parentUnitId];
+      if (!parentUnit) return;
+
+      const list = parentUnit.childrenUnitIds;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= list.length) return;
+
+      const temp = list[index];
+      list[index] = list[targetIndex];
+      list[targetIndex] = temp;
+
+      persistData();
+      layoutTree();
+      showToast('Updated sibling position');
+    }
+
+    /**
+     * Finds the unit where a person is primary or spouse, plus parent unit if any.
+     */
+    function findPersonContext(personId) {
+      let ownUnit = null;
+      let isPrimary = false;
+      let parentUnit = null;
+
+      for (const uid in treeData.units) {
+        const u = treeData.units[uid];
+        if (u.primaryId === personId) {
+          ownUnit = u;
+          isPrimary = true;
+          break;
+        }
+        if (u.spouseId === personId) {
+          ownUnit = u;
+          isPrimary = false;
+          break;
+        }
+      }
+
+      if (ownUnit) {
+        for (const uid in treeData.units) {
+          const u = treeData.units[uid];
+          if ((u.childrenUnitIds || []).includes(ownUnit.id)) {
+            parentUnit = u;
+            break;
+          }
+        }
+      }
+
+      return { ownUnit, isPrimary, parentUnit };
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE MEMBER PROFILE DRAWER & ADMIN BRANCH ACTIONS
+    // =========================================================================
+    function openMemberModal(personId) {
+      const person = treeData.people[personId];
+      if (!person) return;
+
+      selectedPersonId = personId;
+      const { ownUnit, isPrimary, parentUnit } = findPersonContext(personId);
+
+      const badge = document.getElementById('modalRoleBadge');
+      badge.textContent = person.roleLabel || (person.gender === 'female' ? 'Female Member' : person.gender === 'male' ? 'Male Member' : 'Family Member');
+
+      const photoSrc = person.photo || getDefaultAvatar(person.gender);
+
+      // Gather linked relatives for quick navigation
+      let spousePerson = null;
+      if (ownUnit) {
+        const sId = isPrimary ? ownUnit.spouseId : ownUnit.primaryId;
+        if (sId && treeData.people[sId]) spousePerson = treeData.people[sId];
+      }
+
+      const parents = [];
+      if (parentUnit && isPrimary) {
+        if (treeData.people[parentUnit.primaryId]) parents.push(treeData.people[parentUnit.primaryId]);
+        if (parentUnit.spouseId && treeData.people[parentUnit.spouseId]) parents.push(treeData.people[parentUnit.spouseId]);
+      }
+
+      const children = [];
+      if (ownUnit && ownUnit.childrenUnitIds) {
+        ownUnit.childrenUnitIds.forEach(cid => {
+          const cu = treeData.units[cid];
+          if (cu && treeData.people[cu.primaryId]) {
+            children.push(treeData.people[cu.primaryId]);
+          }
+        });
+      }
+
+      const siblings = [];
+      if (parentUnit && isPrimary) {
+        (parentUnit.childrenUnitIds || []).forEach(cid => {
+          if (cid !== ownUnit.id) {
+            const cu = treeData.units[cid];
+            if (cu && treeData.people[cu.primaryId]) {
+              siblings.push(treeData.people[cu.primaryId]);
+            }
+          }
+        });
+      }
+
+      const body = document.getElementById('memberModalBody');
+      body.innerHTML = `
+        <!-- Profile Header -->
+        <div class="flex items-center gap-4">
+          <img src="${photoSrc}" alt="${escapeHtml(person.name)}"
+            class="w-20 h-20 rounded-2xl object-cover border-2 border-cream shadow-md bg-stone-100 shrink-0" />
+          <div>
+            <h2 class="font-serif-title text-2xl font-bold text-walnut leading-tight">${escapeHtml(person.name)}</h2>
+            ${person.birth || person.death ? `
+              <p class="text-xs text-stone-500 mt-1">
+                ${person.birth ? `Born: <strong>${escapeHtml(person.birth)}</strong>` : ''}
+                ${person.death ? ` • Passed: <strong>${escapeHtml(person.death)}</strong>` : ''}
+              </p>` : ''}
+            ${person.location ? `
+              <p class="text-xs text-stone-500 mt-0.5 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                ${escapeHtml(person.location)}
+              </p>` : ''}
+          </div>
+        </div>
+
+        <!-- Biography -->
+        <div class="bg-cream/60 rounded-2xl p-4 border border-stone-200/70">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Biography & Notes</h4>
+          <p class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
+            ${person.bio ? escapeHtml(person.bio) : '<span class="italic text-stone-400">No biography recorded yet.</span>'}
+          </p>
+        </div>
+
+        <!-- Immediate Family Links -->
+        <div class="space-y-3">
+          ${spousePerson ? `
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Husband / Wife / Partner</h4>
+              <button onclick="openMemberModal('${spousePerson.id}')" class="w-full flex items-center gap-2.5 p-2 rounded-xl border border-stone-200 hover:bg-cream text-left transition">
+                <img src="${spousePerson.photo || getDefaultAvatar(spousePerson.gender)}" class="w-8 h-8 rounded-full object-cover" />
+                <span class="text-sm font-medium text-walnut">${escapeHtml(spousePerson.name)}</span>
+              </button>
+            </div>
+          ` : ''}
+
+          ${parents.length > 0 ? `
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Parents</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${parents.map(p => `
+                  <button onclick="openMemberModal('${p.id}')" class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 hover:bg-cream text-left transition">
+                    <img src="${p.photo || getDefaultAvatar(p.gender)}" class="w-7 h-7 rounded-full object-cover" />
+                    <span class="text-xs font-medium text-walnut truncate">${escapeHtml(p.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${children.length > 0 ? `
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Children (${children.length})</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${children.map(c => `
+                  <button onclick="openMemberModal('${c.id}')" class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 hover:bg-cream text-left transition">
+                    <img src="${c.photo || getDefaultAvatar(c.gender)}" class="w-7 h-7 rounded-full object-cover" />
+                    <span class="text-xs font-medium text-walnut truncate">${escapeHtml(c.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${siblings.length > 0 ? `
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Siblings (${siblings.length})</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${siblings.map(s => `
+                  <button onclick="openMemberModal('${s.id}')" class="flex items-center gap-2 p-2 rounded-xl border border-stone-200 hover:bg-cream text-left transition">
+                    <img src="${s.photo || getDefaultAvatar(s.gender)}" class="w-7 h-7 rounded-full object-cover" />
+                    <span class="text-xs font-medium text-walnut truncate">${escapeHtml(s.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Admin Controls (Only visible when Admin Mode is unlocked) -->
+        ${isAdmin ? `
+          <div class="pt-4 border-t border-stone-200 space-y-2.5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Admin Tree Actions</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openEditorModal('edit', '${person.id}')"
+                class="px-3 py-2 rounded-xl bg-walnut text-white text-xs font-medium hover:bg-stone-800 transition">
+                ✎ Edit Profile & Photo
+              </button>
+
+              ${!spousePerson ? `
+                <button onclick="openEditorModal('addSpouse', '${person.id}')"
+                  class="px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-medium hover:opacity-90 transition">
+                  + Add Husband / Wife
+                </button>
+              ` : ''}
+
+              <button onclick="openEditorModal('addChild', '${person.id}')"
+                class="px-3 py-2 rounded-xl bg-sage text-white text-xs font-medium hover:bg-emerald-800 transition">
+                + Add Son / Daughter
+              </button>
+
+              ${isPrimary && parentUnit ? `
+                <button onclick="openEditorModal('addSibling', '${person.id}')"
+                  class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 transition">
+                  + Add Brother / Sister
+                </button>
+              ` : ''}
+
+              ${isPrimary && !parentUnit && ownUnit && ownUnit.id === treeData.rootUnitId ? `
+                <button onclick="openEditorModal('addParent', '${person.id}')"
+                  class="px-3 py-2 rounded-xl bg-stone-700 text-white text-xs font-medium hover:bg-stone-800 transition">
+                  + Add Ancestor Parent
+                </button>
+              ` : ''}
+            </div>
+
+            <button onclick="confirmDeletePerson('${person.id}')"
+              class="w-full mt-2 px-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-medium transition">
+              Remove Member from Tree
+            </button>
+          </div>
+        ` : `
+          <div class="pt-3 border-t border-stone-100 text-center">
+            <p class="text-[11px] text-stone-400">Unlock <strong>Admin Mode</strong> in the top bar to edit profiles or add branches.</p>
+          </div>
+        `}
+      `;
+
+      document.getElementById('memberModal').classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('memberModal').classList.add('hidden');
+      selectedPersonId = null;
+    }
+
+    // =========================================================================
+    // 6. ADD / EDIT PERSON FORM & PHOTO COMPRESSION
+    // =========================================================================
+    function openEditorModal(actionType, targetId) {
+      if (!isAdmin) return;
+      closeMemberModal();
+
+      document.getElementById('editActionType').value = actionType;
+      document.getElementById('editTargetId').value = targetId || '';
+      document.getElementById('formPhotoInput').value = '';
+
+      const titleEl = document.getElementById('editorModalTitle');
+      const nameInput = document.getElementById('formName');
+      const genderInput = document.getElementById('formGender');
+      const roleInput = document.getElementById('formRoleLabel');
+      const locInput = document.getElementById('formLocation');
+      const birthInput = document.getElementById('formBirth');
+      const deathInput = document.getElementById('formDeath');
+      const bioInput = document.getElementById('formBio');
+
+      if (actionType === 'edit') {
+        const p = treeData.people[targetId];
+        if (!p) return;
+        titleEl.textContent = `Edit ${p.name}`;
+        document.getElementById('editPersonId').value = p.id;
+        nameInput.value = p.name || '';
+        genderInput.value = p.gender || 'male';
+        roleInput.value = p.roleLabel || '';
+        locInput.value = p.location || '';
+        birthInput.value = p.birth || '';
+        deathInput.value = p.death || '';
+        bioInput.value = p.bio || '';
+        currentFormPhotoBase64 = p.photo || '';
+      } else {
+        document.getElementById('editPersonId').value = '';
+        nameInput.value = '';
+        genderInput.value = 'male';
+        roleInput.value = '';
+        locInput.value = '';
+        birthInput.value = '';
+        deathInput.value = '';
+        bioInput.value = '';
+        currentFormPhotoBase64 = '';
+
+        if (actionType === 'addSpouse') {
+          const targetP = treeData.people[targetId];
+          titleEl.textContent = `Add Husband / Wife for ${targetP ? targetP.name : ''}`;
+          genderInput.value = targetP && targetP.gender === 'male' ? 'female' : 'male';
+          roleInput.value = genderInput.value === 'female' ? 'Wife' : 'Husband';
+        } else if (actionType === 'addChild') {
+          const targetP = treeData.people[targetId];
+          titleEl.textContent = `Add Son / Daughter of ${targetP ? targetP.name : ''}`;
+          roleInput.value = 'Son';
+        } else if (actionType === 'addSibling') {
+          const targetP = treeData.people[targetId];
+          titleEl.textContent = `Add Sibling of ${targetP ? targetP.name : ''}`;
+          roleInput.value = 'Sibling';
+        } else if (actionType === 'addParent') {
+          titleEl.textContent = 'Add Ancestor Parent';
+          roleInput.value = 'Patriarch';
+        } else if (actionType === 'addRoot') {
+          titleEl.textContent = 'Add Founding Family Member';
+          roleInput.value = 'Patriarch';
+        }
+      }
+
+      updateDefaultPreviewAvatar();
+      document.getElementById('editorModal').classList.remove('hidden');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+    }
+
+    function updateDefaultPreviewAvatar() {
+      const preview = document.getElementById('formPhotoPreview');
+      if (currentFormPhotoBase64) {
+        preview.src = currentFormPhotoBase64;
+      } else {
+        const gender = document.getElementById('formGender').value;
+        preview.src = getDefaultAvatar(gender);
+      }
+    }
+
+    function removeFormPhoto() {
+      currentFormPhotoBase64 = '';
+      document.getElementById('formPhotoInput').value = '';
+      updateDefaultPreviewAvatar();
+    }
+
+    /**
+     * Compresses uploaded image to a 180x180 JPEG data URL so portable HTML remains compact.
+     */
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Center-crop square
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          currentFormPhotoBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('formPhotoPreview').src = currentFormPhotoBase64;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePersonForm(event) {
+      event.preventDefault();
+      if (!isAdmin) return;
+
+      const actionType = document.getElementById('editActionType').value;
+      const targetId = document.getElementById('editTargetId').value;
+      const existingId = document.getElementById('editPersonId').value;
+
+      const personPayload = {
+        id: existingId || ('p_' + Date.now()),
+        name: document.getElementById('formName').value.trim(),
+        gender: document.getElementById('formGender').value,
+        roleLabel: document.getElementById('formRoleLabel').value.trim(),
+        location: document.getElementById('formLocation').value.trim(),
+        birth: document.getElementById('formBirth').value.trim(),
+        death: document.getElementById('formDeath').value.trim(),
+        bio: document.getElementById('formBio').value.trim(),
+        photo: currentFormPhotoBase64
+      };
+
+      if (actionType === 'edit' && existingId) {
+        treeData.people[existingId] = personPayload;
+        showToast(`Updated ${personPayload.name}`);
+      } else {
+        treeData.people[personPayload.id] = personPayload;
+
+        if (actionType === 'addRoot') {
+          const newUnitId = 'unit_' + Date.now();
+          treeData.units[newUnitId] = {
+            id: newUnitId,
+            primaryId: personPayload.id,
+            spouseId: null,
+            childrenUnitIds: []
+          };
+          treeData.rootUnitId = newUnitId;
+          showToast(`Added ${personPayload.name}`);
+        } else if (actionType === 'addSpouse') {
+          const { ownUnit } = findPersonContext(targetId);
+          if (ownUnit) {
+            ownUnit.spouseId = personPayload.id;
+            showToast(`Added spouse ${personPayload.name}`);
+          }
+        } else if (actionType === 'addChild') {
+          const { ownUnit } = findPersonContext(targetId);
+          if (ownUnit) {
+            const childUnitId = 'unit_' + Date.now();
+            treeData.units[childUnitId] = {
+              id: childUnitId,
+              primaryId: personPayload.id,
+              spouseId: null,
+              childrenUnitIds: []
+            };
+            ownUnit.childrenUnitIds = ownUnit.childrenUnitIds || [];
+            ownUnit.childrenUnitIds.push(childUnitId);
+            showToast(`Added child ${personPayload.name}`);
+          }
+        } else if (actionType === 'addSibling') {
+          const { parentUnit } = findPersonContext(targetId);
+          if (parentUnit) {
+            const sibUnitId = 'unit_' + Date.now();
+            treeData.units[sibUnitId] = {
+              id: sibUnitId,
+              primaryId: personPayload.id,
+              spouseId: null,
+              childrenUnitIds: []
+            };
+            parentUnit.childrenUnitIds.push(sibUnitId);
+            showToast(`Added sibling ${personPayload.name}`);
+          }
+        } else if (actionType === 'addParent') {
+          const oldRootId = treeData.rootUnitId;
+          const newRootId = 'unit_' + Date.now();
+          treeData.units[newRootId] = {
+            id: newRootId,
+            primaryId: personPayload.id,
+            spouseId: null,
+            childrenUnitIds: oldRootId ? [oldRootId] : []
+          };
+          treeData.rootUnitId = newRootId;
+          showToast(`Added ancestor ${personPayload.name}`);
+        }
+      }
+
+      persistData();
+      closeEditorModal();
+      layoutTree();
+    }
+
+    function createRootPerson() {
+      if (!isAdmin) {
+        showToast('Unlock Admin Mode first to add members');
+        handleAdminToggle();
+        return;
+      }
+      openEditorModal('addRoot', '');
+    }
+
+    function confirmDeletePerson(personId) {
+      if (!isAdmin) return;
+      const person = treeData.people[personId];
+      if (!person) return;
+
+      openConfirmModal(
+        'Remove Family Member',
+        `Are you sure you want to remove "${person.name}"? If they are a primary branch parent, their descendant sub-branch will also be removed from the layout.`,
+        () => {
+          deletePersonFromTree(personId);
+          closeMemberModal();
+          persistData();
+          layoutTree();
+          showToast(`Removed ${person.name}`);
+        }
+      );
+    }
+
+    function deletePersonFromTree(personId) {
+      const { ownUnit, isPrimary, parentUnit } = findPersonContext(personId);
+      if (!ownUnit) return;
+
+      if (!isPrimary && ownUnit.spouseId === personId) {
+        ownUnit.spouseId = null;
+        delete treeData.people[personId];
+        return;
+      }
+
+      // Primary member removed: remove unit from parent's childrenUnitIds or clear root
+      if (parentUnit) {
+        parentUnit.childrenUnitIds = (parentUnit.childrenUnitIds || []).filter(id => id !== ownUnit.id);
+      } else if (treeData.rootUnitId === ownUnit.id) {
+        treeData.rootUnitId = null;
+      }
+
+      // Recursively clean up subtree units and people
+      function purgeUnit(uid) {
+        const u = treeData.units[uid];
+        if (!u) return;
+        (u.childrenUnitIds || []).forEach(purgeUnit);
+        if (u.primaryId) delete treeData.people[u.primaryId];
+        if (u.spouseId) delete treeData.people[u.spouseId];
+        delete treeData.units[uid];
+      }
+      purgeUnit(ownUnit.id);
+    }
+
+    // =========================================================================
+    // 7. ADMIN MODE LOCK / UNLOCK & SETTINGS
+    // =========================================================================
+    function handleAdminToggle() {
+      if (isAdmin) {
+        lockAdmin();
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinErrorText').classList.add('hidden');
+        document.getElementById('adminPinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinInput').focus(), 60);
+      }
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('adminPinModal').classList.add('hidden');
+    }
+
+    function submitAdminPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('pinInput').value.trim();
+      const validPin = treeData.adminPin || '1234';
+
+      if (entered === validPin) {
+        isAdmin = true;
+        closeAdminPinModal();
+        updateAdminUI();
+        layoutTree();
+        showToast('Admin Mode unlocked');
+      } else {
+        document.getElementById('pinErrorText').classList.remove('hidden');
+      }
+    }
+
+    function lockAdmin() {
+      isAdmin = false;
+      updateAdminUI();
+      layoutTree();
+      showToast('Locked to Viewer Mode');
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById('adminToggleBtn');
+      const label = document.getElementById('adminStatusLabel');
+      const icon = document.getElementById('adminLockIcon');
+      const banner = document.getElementById('adminBanner');
+      const editTitleBtn = document.getElementById('editTreeTitleBtn');
+      const adminMenuDivider = document.getElementById('adminMenuDivider');
+
+      if (isAdmin) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition shadow-sm bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100';
+        label.textContent = 'Admin Unlocked';
+        icon.innerHTML = '<svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>';
+        banner.classList.remove('hidden');
+        editTitleBtn.classList.remove('hidden');
+        adminMenuDivider.classList.remove('hidden');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition shadow-sm bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200';
+        label.textContent = 'Viewer Mode';
+        icon.innerHTML = '<svg class="w-4 h-4 text-stone-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>';
+        banner.classList.add('hidden');
+        editTitleBtn.classList.add('hidden');
+        adminMenuDivider.classList.add('hidden');
+      }
+    }
+
+    function openTreeSettingsModal() {
+      if (!isAdmin) return;
+      document.getElementById('settingsTreeTitle').value = treeData.title || '';
+      document.getElementById('settingsAdminPin').value = treeData.adminPin || '1234';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveTreeSettings(event) {
+      event.preventDefault();
+      if (!isAdmin) return;
+      treeData.title = document.getElementById('settingsTreeTitle').value.trim() || 'Family Tree';
+      treeData.adminPin = document.getElementById('settingsAdminPin').value.trim() || '1234';
+      persistData();
+      closeSettingsModal();
+      showToast('Family tree settings saved');
+    }
+
+    function confirmResetTree() {
+      if (!isAdmin) return;
+      openConfirmModal(
+        'Start Blank Family Tree',
+        'This will clear all current members so you can build your own family tree from scratch. Make sure you exported a backup first if needed.',
+        () => {
+          treeData.people = {};
+          treeData.units = {};
+          treeData.rootUnitId = null;
+          persistData();
+          layoutTree();
+          showToast('Canvas cleared — ready for your family tree');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. PORTABLE SAVE, JSON EXPORT / IMPORT & MENU CONTROLS
+    // =========================================================================
+    function togglePortableMenu() {
+      const menu = document.getElementById('portableMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('portableMenu');
+      if (menu && !menu.classList.contains('hidden')) {
+        if (!e.target.closest('#portableMenu') && !e.target.closest('button[onclick="togglePortableMenu()"]')) {
+          menu.classList.add('hidden');
+        }
+      }
+    });
+
+    /**
+     * Generates a 100% self-contained HTML file with all current people, relationships,
+     * PIN settings, and embedded photos baked directly into the file.
+     */
+    function savePortableHTML() {
+      togglePortableMenu();
+      persistData();
+
+      // Clone document HTML and reset transient UI states (like unlocked admin banner or modals)
+      const docClone = document.documentElement.cloneNode(true);
+      const embedded = docClone.querySelector('#embedded-family-data');
+      if (embedded) {
+        embedded.textContent = '\n' + JSON.stringify(treeData, null, 2) + '\n  ';
+      }
+
+      // Ensure exported file opens safely in Viewer Mode by default
+      const adminBanner = docClone.querySelector('#adminBanner');
+      if (adminBanner) adminBanner.classList.add('hidden');
+      const editTitleBtn = docClone.querySelector('#editTreeTitleBtn');
+      if (editTitleBtn) editTitleBtn.classList.add('hidden');
+      const portableMenu = docClone.querySelector('#portableMenu');
+      if (portableMenu) portableMenu.classList.add('hidden');
+
+      const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const safeFilename = (treeData.title || 'family-tree')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') || 'family-tree';
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeFilename}-portable.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Downloaded self-contained portable HTML file!');
+    }
+
+    function exportJSON() {
+      togglePortableMenu();
+      const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'family-tree-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.people && imported.units) {
+            treeData = imported;
+            persistData();
+            layoutTree();
+            centerTree();
+            togglePortableMenu();
+            showToast('Family tree restored from JSON!');
+          } else {
+            showToast('Invalid family tree JSON file.');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 9. SEARCH, PAN & ZOOM VIEWPORT INTERACTIONS
+    // =========================================================================
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      highlightedPersonIds.clear();
+
+      if (!q) {
+        clearBtn.classList.add('hidden');
+        layoutTree();
+        return;
+      }
+      clearBtn.classList.remove('hidden');
+
+      for (const pid in treeData.people) {
+        const p = treeData.people[pid];
+        if (
+          (p.name && p.name.toLowerCase().includes(q)) ||
+          (p.roleLabel && p.roleLabel.toLowerCase().includes(q)) ||
+          (p.location && p.location.toLowerCase().includes(q))
+        ) {
+          highlightedPersonIds.add(pid);
+        }
+      }
+      layoutTree();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      handleSearch('');
+    }
+
+    function applyTransform() {
+      const stage = document.getElementById('treeStage');
+      stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      document.getElementById('zoomLevelText').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomBy(delta) {
+      scale = Math.min(2.0, Math.max(0.35, +(scale + delta).toFixed(2)));
+      applyTransform();
+    }
+
+    function centerTree() {
+      const viewport = document.getElementById('viewport');
+      const vw = viewport.clientWidth;
+      if (!treeData.rootUnitId || !treeData.units[treeData.rootUnitId]) {
+        panX = 0;
+        panY = 40;
+        scale = 1;
+        applyTransform();
+        return;
+      }
+
+      const totalWidth = computeSubtreeWidth(treeData.rootUnitId);
+      const fitScale = Math.min(1, Math.max(0.45, (vw - 80) / (totalWidth + 240)));
+      scale = +fitScale.toFixed(2);
+      panX = (vw - (totalWidth + 240) * scale) / 2;
+      panY = 36;
+      applyTransform();
+    }
+
+    // Mouse & Touch Panning on Canvas
+    const viewportEl = document.getElementById('viewport');
+    viewportEl.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.member-card') || e.target.closest('button')) return;
+      isDraggingCanvas = true;
+      dragStartX = e.clientX - panX;
+      dragStartY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingCanvas) return;
+      panX = e.clientX - dragStartX;
+      panY = e.clientY - dragStartY;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingCanvas = false;
+    });
+
+    // Touch drag support
+    viewportEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1 && !e.target.closest('.member-card') && !e.target.closest('button')) {
+        isDraggingCanvas = true;
+        dragStartX = e.touches[0].clientX - panX;
+        dragStartY = e.touches[0].clientY - panY;
+      }
+    }, { passive: true });
+
+    viewportEl.addEventListener('touchmove', (e) => {
+      if (!isDraggingCanvas || e.touches.length !== 1) return;
+      panX = e.touches[0].clientX - dragStartX;
+      panY = e.touches[0].clientY - dragStartY;
+      applyTransform();
+    }, { passive: true });
+
+    viewportEl.addEventListener('touchend', () => {
+      isDraggingCanvas = false;
+    });
+
+    // Wheel Zoom
+    viewportEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      zoomBy(delta);
+    }, { passive: false });
+
+    // =========================================================================
+    // 10. CONFIRMATION DIALOG, TOASTS & UTILITIES
+    // =========================================================================
+    let confirmCallback = null;
+
+    function openConfirmModal(title, message, onProceed) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onProceed;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initData();
+      document.getElementById('treeTitleDisplay').textContent = treeData.title || 'Family Tree';
+      updateAdminUI();
+      layoutTree();
+      centerTree();
+    });
+  </script>
+
+</body></html>
